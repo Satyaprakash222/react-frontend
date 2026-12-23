@@ -12,6 +12,8 @@ function App() {
   ]);
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 3; // Number of rows to display per page
 
   const handlechange = (e) => {
     const { name, value } = e.target;
@@ -56,6 +58,11 @@ function App() {
     user.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
   );
+
+  const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const endIndex = startIndex + rowsPerPage;
+  const paginatedData = filteredData.slice(startIndex, endIndex);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -137,7 +144,7 @@ function App() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
-                {filteredData?.map((user) => (
+                {paginatedData?.map((user) => (
                   <tr key={user?.id} className="transition hover:bg-slate-800/50">
                     <td className="whitespace-nowrap px-5 py-4 text-slate-400">{user?.id}</td>
                     <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-100">{user?.name}</td>
@@ -156,6 +163,35 @@ function App() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="flex justify-center gap-2">
+            <button
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              className="rounded-md bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`rounded-md px-4 py-2 text-sm font-medium transition ${
+                  currentPage === page
+                    ? 'bg-blue-500 text-white'
+                    : 'text-slate-300 hover:bg-slate-600'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+              className="rounded-md bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
           </div>
         </section>
       </section>
